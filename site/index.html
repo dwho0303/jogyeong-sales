@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>조경 낙찰 영업 보드</title>
+<meta name="description" content="나라장터 입찰공고와 낙찰 결과 중 조경 면허(조경식재·시설물, 조경공사업, 조경 설계) 건을 모아, 업체가 확정된 시점에 맞춰 영업할 곳을 찾는 보드입니다. 기간, 지역, 금액, 조경 관련도로 거르고 업체마다 방문 예정·완료를 표시하고 메모를 남깁니다. 짙은 녹색 머리띠에 주별 막대와 낙찰 업체 카드 목록이 있습니다. 입찰 낙찰 정보, 영업 리드 목록, 조달 대시보드라고도 부릅니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#14201c,#e8efe9);--mut:light-dark(#5b6b65,#9aaba4);--line:light-dark(#e2e8e5,#24302c);--card:light-dark(#ffffff,#141d1a);--soft:light-dark(#f3f7f2,#18231f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{background:var(--g);color:#fff;padding:28px 0 22px}
+#top h1{font-size:clamp(28px,4.6vw,46px);font-weight:750;letter-spacing:-.02em}
+#top .sub{color:var(--lime);margin-top:8px;font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:22px;border-top:1px solid #ffffff33}
+.figs div{padding:14px 14px 4px 0}
+.figs b{display:block;font-size:clamp(26px,3.6vw,38px);font-weight:750;line-height:1.1}
+.figs span{font-size:13px;color:var(--lime)}
+.figs .hot b{color:var(--coral)}
+@media(max-width:640px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#weeks{display:flex;gap:6px;align-items:flex-end;height:96px;margin-top:18px}
+#weeks .w{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+#weeks .bar{width:100%;display:flex;flex-direction:column-reverse;border-radius:3px 3px 0 0;overflow:hidden}
+#weeks .c{background:var(--lime)}#weeks .d{background:var(--coral)}
+#weeks small{font-size:11px;color:#cfe3d5;white-space:nowrap}
+#weeks .n{font-size:12px;color:#fff}
+.legend{font-size:13px;color:#cfe3d5;margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+</style>
+<header id="top"><div class="wrap">
+<h1 id="headline">조경 낙찰 영업 보드</h1>
+<div class="sub" id="upd">나라장터 낙찰정보를 불러오는 중…</div>
+<div class="figs">
+<div class="hot"><b id="f1">–</b><span>최근 7일 확정 업체</span></div>
+<div><b id="f2">–</b><span>시공 낙찰 (조경 면허·공고명)</span></div>
+<div><b id="f3">–</b><span>설계 낙찰 (조경 설계·공모)</span></div>
+<div><b id="f4">–</b><span>입찰 진행 중 (개찰 예정)</span></div>
+</div>
+<div id="weeks" aria-label="주별 조경 낙찰 건수"></div>
+<div class="legend"><i style="background:var(--lime)"></i>시공 낙찰(조경 면허·공고명)<i style="background:var(--coral)"></i>설계 낙찰 · 주별, 최근 8주</div>
+</div></header>
+
+<style>
+#flow{background:var(--soft);border-bottom:1px solid var(--line)}
+#flow ol{list-style:none;margin:0;padding:14px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+#flow li{display:flex;align-items:center;gap:8px}
+#flow li+li::before{content:"→";color:var(--mut)}
+#flow b{font-weight:700}#flow .off{color:var(--mut)}
+#flow .tip{font-size:13px;color:var(--mut);padding-bottom:12px;margin:0}
+</style>
+<section id="flow"><div class="wrap">
+<ol>
+<li><b>① 설계 낙찰</b> 설계사무소 확정 · 설계에 반영 영업</li>
+<li><b>② 입찰 진행 중</b> 조경 면허 공고 · 개찰일 미리 확인</li>
+<li><b>③ 공사 낙찰</b> 시공사 확정 · 자재·식재·시설물 납품 영업</li>
+</ol>
+<p class="tip">면허 기준: 시공은 조경식재·시설물공사업, 조경공사업 / 설계는 엔지니어링(조경), 기술사사무소(조경) 등 조경 면허 제한이 걸린 공고. 범위를 넓히면 공고명으로 고른 조경 관련 건도 함께 보여요.</p>
+</div></section>
+
+<style>
+#ctl{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+@media(max-width:900px){#ctl{position:static}}
+#ctl .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;padding-top:12px;padding-bottom:12px;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;padding:0 14px;min-height:44px;cursor:pointer;font-size:15px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--g);color:#fff;font-weight:650}
+#ctl select,#ctl input{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px}
+#q{flex:1 1 200px}
+#count{font-size:14px;color:var(--mut);margin-left:auto}
+</style>
+<nav id="ctl" aria-label="필터"><div class="wrap">
+<div class="seg" id="kind"><button data-v="공사" aria-pressed="true">시공 낙찰</button><button data-v="용역" aria-pressed="false">설계 낙찰</button><button data-v="공고" aria-pressed="false">입찰 진행 중</button><button data-v="업체" aria-pressed="false">업체별</button></div>
+<div class="seg" id="per"><button data-v="7" aria-pressed="true">7일</button><button data-v="14" aria-pressed="false">2주</button><button data-v="30" aria-pressed="false">1달</button><button data-v="999" aria-pressed="false">전체</button></div>
+<select id="lvl" aria-label="조경 관련도">
+<option value="lic">조경 면허 공고만</option><option value="core" selected>면허 + 공고명에 조경</option><option value="rel">+ 공원·광장 등 관련</option><option value="all">+ 산림(숲가꾸기)</option>
+</select>
+<select id="reg" aria-label="지역"><option value="">지역 전체 (현장·업체)</option></select>
+<select id="amt" aria-label="낙찰금액"><option value="0">금액 무관</option><option value="50000000">5천만↑</option><option value="100000000">1억↑</option><option value="500000000">5억↑</option><option value="1000000000">10억↑</option></select>
+<select id="st" aria-label="영업 상태"><option value="">상태 전체</option><option value="none">미확인</option><option value="plan">방문 예정</option><option value="done">방문 완료</option><option value="skip">제외</option></select>
+<input id="q" type="search" placeholder="공사명·업체·발주처 검색" aria-label="검색">
+<span id="count"></span>
+</div></nav>
+
+<style>
+#list{padding:18px 0 40px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.done{opacity:.62}.card.skip{opacity:.4}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mut)}
+.chip{border-radius:999px;padding:2px 9px;font-size:12px;font-weight:650;background:var(--soft);color:var(--ink)}
+.chip.new{background:var(--coral);color:#fff}.chip.lic{background:var(--g);color:#fff}.chip.core{background:var(--lime);color:#0b3d33}
+.card h3{font-size:17px;font-weight:700;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.co{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:2px}
+.co .nm{font-size:18px;font-weight:750;color:var(--g)}
+:root[data-theme=dark] .co .nm{color:#9fe0b6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .co .nm{color:#9fe0b6}}
+.co .ad{font-size:14px;color:var(--mut)}
+.co a{color:inherit;font-weight:650}
+.money{display:flex;gap:16px;font-size:14px}.money b{font-size:16px}
+.act{display:flex;gap:6px;flex-wrap:wrap}
+.act button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:none;padding:0 12px;cursor:pointer;font-size:14px}
+.act button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.act button.sk[aria-pressed=true]{background:var(--mut);border-color:var(--mut)}
+.link{font-size:14px;font-weight:650;color:inherit}
+.dd{font-size:15px;font-weight:750;color:var(--coral)}
+.memo{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:10px;font-size:16px}
+#more{display:block;margin:22px auto 0;min-height:44px;padding:0 28px;border-radius:10px;border:1px solid var(--g);background:none;color:inherit;cursor:pointer;font-size:15px}
+.empty{padding:40px 0;color:var(--mut);text-align:center}
+.co-t{width:100%;border-collapse:collapse;font-size:15px}
+.co-t th,.co-t td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.co-t th{font-size:13px;color:var(--mut);font-weight:600}
+.co-t td.n{text-align:right;white-space:nowrap}
+.co-t small{display:block;color:var(--mut);font-size:13px}
+</style>
+<main id="list"><div class="wrap">
+<div id="out"><p class="empty">데이터를 불러오는 중…</p></div>
+<button id="more" hidden>더 보기</button>
+</div></main>
+
+<style>
+footer{background:var(--g);color:#d6e8dc;font-size:13px;padding:18px 0}
+footer p{margin:4px 0}
+</style>
+<footer><div class="wrap">
+<p>자료: 조달청 나라장터 입찰공고정보서비스·낙찰정보서비스(공공데이터포털). 매일 아침 새로 모읍니다. 최근 120일치를 보관해요.</p>
+<p>방문 상태와 메모는 지금 쓰는 기기의 브라우저에 저장돼요. 업체 연락처는 낙찰 공시 정보입니다.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const REG=[['서울','서울'],['부산','부산'],['대구','대구'],['인천','인천'],['전남광주','전남·광주'],['광주','전남·광주'],['대전','대전'],['울산','울산'],['세종','세종'],['경기','경기'],['강원','강원'],['충청북','충북'],['충북','충북'],['충청남','충남'],['충남','충남'],['전북','전북'],['전라북','전북'],['전라남','전남·광주'],['전남','전남·광주'],['경상북','경북'],['경북','경북'],['경상남','경남'],['경남','경남'],['제주','제주']];
+const regOf=a=>{a=(a||'').trim();for(const[k,v]of REG)if(a.startsWith(k))return v;return '기타'};
+const won=n=>{n=+n||0;if(n>=1e8)return (n/1e8).toFixed(n>=1e10?0:1).replace(/\.0$/,'')+'억';if(n>=1e4)return Math.round(n/1e4).toLocaleString()+'만';return n.toLocaleString()};
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const pd=s=>{const[y,m,d]=(s||'').slice(0,10).split('-').map(Number);return y?new Date(y,m-1,d):null};
+const ago=s=>{const d=pd(s);return d?Math.round((today()-d)/864e5):999};
+const keyOf=r=>(r.kind==='공사'?'c':'d')+'_'+r.bidNtceNo+'_'+r.bidNtceOrd;
+
+let ALL=[],shown=60,status={},db=null;
+let N=[],LN={};
+const F={kind:'공사',per:7,lvl:'core',reg:'',amt:0,st:'',q:''};
+try{Object.assign(F,JSON.parse(localStorage.getItem('g2bF3')||'{}'))}catch(e){}
+
+const RANK={lic:0,comp:0,core:1,rel:2,forest:3},LV={lic:0,core:1,rel:2,all:3};
+function lvlOk(r){return (RANK[r.lvl]??3)<=LV[F.lvl]}
+const regOk=r=>!F.reg||r._reg===F.reg||r._site===F.reg;
+const dTo=s=>{const d=pd(s);return d?Math.round((d-today())/864e5):-999};
+function filtN(){const q=F.q.trim().toLowerCase();return N.filter(n=>{const d=dTo(n.opengDt);return !n.awarded&&d>=-14&&d<=F.per&&lvlOk(n)&&regOk(n)&&(+n.presmptPrce||0)>=F.amt&&(!F.st||(status['n_'+n.bidNtceNo]?.s||'none')===F.st)&&(!q||(n.bidNtceNm+n.dminsttNm+n.ntceInsttNm+n.cnstrtsiteRgnNm).toLowerCase().includes(q))}).sort((x,y)=>{const a=dTo(x.opengDt),b=dTo(y.opengDt);return (a<0)-(b<0)||(a<0?b-a:a-b)})}
+const licChips=r=>(r.lic||[]).map(c=>`<span class="chip lic">${esc(LN[c]||c)}</span>`).join('');
+const gLink=u=>/^https:\/\/www\.g2b\.go\.kr\//.test(u||'')?`<a class="link" href="${esc(u)}" target="_blank" rel="noopener">나라장터 공고 보기 ↗</a>`:'';
+function ncard(n){const k='n_'+n.bidNtceNo,s=status[k]||{},d=dTo(n.opengDt);
+ return `<article class="card ${s.s||''}" data-k="${esc(k)}">
+<div class="row"><span class="dd">${d>0?'개찰 D-'+d:d===0?'오늘 개찰':'개찰 완료 · 결과 대기'}</span>${licChips(n)}${n.lvl!=='lic'?`<span class="chip ${n.lvl==='core'||n.lvl==='comp'?'core':''}">${esc(n.tag)}</span>`:''}<span>${n.kind==='공사'?'공사':'설계·용역'}</span></div>
+<h3>${esc(n.bidNtceNm)}</h3>
+<div class="row">${esc(n.dminsttNm||n.ntceInsttNm)} · 현장 ${esc(n.cnstrtsiteRgnNm||'–')}</div>
+<div class="money"><span>추정가격 <b>${won(n.presmptPrce)}</b></span><span>개찰 <b>${esc((n.opengDt||'').slice(5,16))}</b></span></div>
+<div class="row">${esc(n.cntrctCnclsMthdNm||'')}${n.bidClseDt?' · 입찰마감 '+esc(n.bidClseDt.slice(5,16)):''}</div>
+<div class="act"><button data-s="plan" aria-pressed="${s.s==='plan'}">관심</button><button class="sk" data-s="skip" aria-pressed="${s.s==='skip'}">제외</button><button data-copy="${esc(n.bidNtceNo)}">공고번호 복사</button></div>
+${gLink(n.bidNtceDtlUrl)}
+<textarea class="memo" rows="1" placeholder="메모" aria-label="메모">${esc(s.memo||'')}</textarea>
+</article>`}
+function filt(kind){const q=F.q.trim().toLowerCase();return ALL.filter(r=>(kind==='업체'?true:r.kind===kind)&&ago(r.fnlSucsfDate)<F.per&&lvlOk(r)&&regOk(r)&&(+r.sucsfbidAmt||0)>=F.amt&&(!F.st||(status[keyOf(r)]?.s||'none')===F.st)&&(!q||(r.bidNtceNm+r.bidwinnrNm+r.dminsttNm+r.bidwinnrAdrs).toLowerCase().includes(q)))}
+
+function card(r){const k=keyOf(r),s=status[k]||{},d=ago(r.fnlSucsfDate),tel=(r.bidwinnrTelNo||'').trim();
+ return `<article class="card ${s.s||''}" data-k="${esc(k)}">
+<div class="row">${d<=3?'<span class="chip new">신규</span>':''}${licChips(r)}${r.lvl!=='lic'?`<span class="chip ${r.lvl==='core'||r.lvl==='comp'?'core':''}">${esc(r.tag)}</span>`:''}<span>${esc(r.fnlSucsfDate)} 확정 · ${d===0?'오늘':d+'일 전'}</span></div>
+<h3>${esc(r.bidNtceNm)}</h3>
+<div class="row">${esc(r.dminsttNm)}${r.site?' · 현장 '+esc(r.site):''}</div>
+<div class="money"><span>낙찰 <b>${won(r.sucsfbidAmt)}</b></span><span>낙찰률 <b>${esc(r.sucsfbidRate||'–')}%</b></span><span>참여 <b>${esc(r.prtcptCnum||'–')}</b>곳</span></div>
+<div class="co"><span class="nm">${esc(r.bidwinnrNm)}</span><span>대표 ${esc(r.bidwinnrCeoNm||'–')} · ${tel?`<a href="tel:${esc(tel.replace(/[^0-9+]/g,''))}">${esc(tel)}</a>`:'전화 없음'}</span><span class="ad">${esc(r.bidwinnrAdrs)}</span></div>
+<div class="act"><button data-s="plan" aria-pressed="${s.s==='plan'}">방문 예정</button><button data-s="done" aria-pressed="${s.s==='done'}">방문 완료</button><button class="sk" data-s="skip" aria-pressed="${s.s==='skip'}">제외</button><button data-copy="${esc(r.bidNtceNo)}">공고번호 복사</button></div>
+${gLink(r.url)}
+<textarea class="memo" rows="1" placeholder="영업 메모" aria-label="영업 메모">${esc(s.memo||'')}</textarea>
+</article>`}
+
+function companies(rows){const m=new Map();for(const r of rows){const k=r.bidwinnrBizno||r.bidwinnrNm;let c=m.get(k);if(!c){c={r,n:0,amt:0,kinds:new Set(),last:''};m.set(k,c)}c.n++;c.amt+=+r.sucsfbidAmt||0;c.kinds.add(r.kind==='공사'?'시공':'설계');if(r.fnlSucsfDate>c.last)c.last=r.fnlSucsfDate}
+ return [...m.values()].sort((a,b)=>b.n-a.n||b.amt-a.amt)}
+
+function render(){
+ for(const g of['kind','per'])for(const b of $(g).children)b.setAttribute('aria-pressed',String(b.dataset.v==String(F[g])));
+ const PL=F.kind==='공고'?['7일 안','2주 안','1달 안','전체']:['7일','2주','1달','전체'];[...$('per').children].forEach((b,i)=>b.textContent=PL[i]);
+ for(const id of['lvl','reg','amt','st'])$(id).value=String(F[id]);$('q').value=F.q;
+ try{localStorage.setItem('g2bF3',JSON.stringify(F))}catch(e){}
+ if(F.kind==='공고'){const ns=filtN();$('count').textContent=`${ns.length}건`;$('out').innerHTML=ns.length?`<div class="cards">${ns.slice(0,shown).map(ncard).join('')}</div>`:'<p class="empty">조건에 맞는 진행 중 공고가 없어요.</p>';$('more').hidden=ns.length<=shown;return}
+ const rows=filt(F.kind);
+ if(F.kind==='업체'){const cs=companies(rows);$('count').textContent=`${cs.length}개 업체 · ${rows.length}건`;$('more').hidden=true;
+  $('out').innerHTML=cs.length?`<div class="scroll"><table class="co-t stack"><thead><tr><th>업체</th><th>연락처</th><th>건수</th><th>낙찰 합계</th><th>최근 확정</th></tr></thead><tbody>${cs.slice(0,shown*3).map(c=>`<tr><td><b>${esc(c.r.bidwinnrNm)}</b><small>${[...c.kinds].join('·')} · ${esc(c.r._reg)}</small></td><td>${esc(c.r.bidwinnrCeoNm||'')} ${esc(c.r.bidwinnrTelNo||'')}<small>${esc(c.r.bidwinnrAdrs)}</small></td><td class="n">${c.n}</td><td class="n">${won(c.amt)}</td><td class="n">${esc(c.last)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">조건에 맞는 업체가 없어요.</p>';return}
+ $('count').textContent=`${rows.length}건`;
+ $('out').innerHTML=rows.length?`<div class="cards">${rows.slice(0,shown).map(card).join('')}</div>`:'<p class="empty">조건에 맞는 낙찰 건이 없어요. 기간을 늘리거나 관련도를 넓혀 보세요.</p>';
+ $('more').hidden=rows.length<=shown;
+}
+
+function figs(){
+ const top=r=>r.lvl==='lic'||r.lvl==='comp'||r.lvl==='core';
+ const w=ALL.filter(r=>ago(r.fnlSucsfDate)<7&&top(r));
+ $('f1').textContent=new Set(w.map(r=>r.bidwinnrBizno||r.bidwinnrNm)).size;
+ $('f2').textContent=w.filter(r=>r.kind==='공사').length+'건';
+ $('f3').textContent=w.filter(r=>r.kind==='용역').length+'건';
+ $('f4').textContent=N.filter(n=>!n.awarded&&top(n)&&dTo(n.opengDt)>=0).length+'건';
+ const W=[];for(let i=7;i>=0;i--)W.push({i,c:0,d:0});
+ for(const r of ALL){const a=ago(r.fnlSucsfDate),wk=Math.floor(a/7);if(wk>7||!top(r))continue;W[7-wk][r.kind==='공사'?'c':'d']++}
+ const mx=Math.max(1,...W.map(x=>x.c+x.d));
+ $('weeks').innerHTML=W.map(x=>{const t=today();t.setDate(t.getDate()-x.i*7-6);return `<div class="w"><span class="n">${x.c+x.d}</span><div class="bar" style="height:${(x.c+x.d)/mx*70}%"><div class="c" style="flex:${x.c}"></div><div class="d" style="flex:${x.d}"></div></div><small>${x.i===0?'이번 주':(t.getMonth()+1)+'/'+t.getDate()}</small></div>`}).join('');
+ $('headline').textContent=`최근 7일, 조경 낙찰 업체 ${$('f1').textContent}곳이 정해졌어요`;
+}
+
+async function save(k,patch){status[k]={...(status[k]||{}),...patch,at:Date.now()};
+ try{localStorage.setItem('g2bS',JSON.stringify(status))}catch(e){}
+ if(db){try{await db.doc('status/'+k).set(status[k])}catch(e){console.warn(e)}}figs()}
+
+$('out').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.closest('.card');if(!c)return;const k=c.dataset.k;
+ if(b.dataset.copy){navigator.clipboard?.writeText(b.dataset.copy).then(()=>{b.textContent='복사됨'},()=>{b.textContent=b.dataset.copy});return}
+ const v=b.dataset.s,cur=status[k]?.s;const nv=cur===v?'':v;save(k,{s:nv});
+ c.className='card '+nv;for(const x of c.querySelectorAll('[data-s]'))x.setAttribute('aria-pressed',String(x.dataset.s===nv))});
+let mt;$('out').addEventListener('input',e=>{if(!e.target.classList.contains('memo'))return;const k=e.target.closest('.card').dataset.k,v=e.target.value;clearTimeout(mt);mt=setTimeout(()=>save(k,{memo:v}),700)});
+for(const g of['kind','per'])$(g).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F[g]=g==='per'?+b.dataset.v:b.dataset.v;shown=60;render()});
+for(const id of['lvl','reg','st'])$(id).addEventListener('change',e=>{F[id]=e.target.value;shown=60;render()});
+$('amt').addEventListener('change',e=>{F.amt=+e.target.value;shown=60;render()});
+let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{F.q=e.target.value;shown=60;render()},200)});
+$('more').addEventListener('click',()=>{shown+=60;render()});
+addEventListener('claude:export',e=>e.detail.setRows('#out',F.kind==='공고'?filtN().map(n=>({개찰일:n.opengDt,공고명:n.bidNtceNm,발주처:n.dminsttNm||n.ntceInsttNm,현장:n.cnstrtsiteRgnNm,추정가격:n.presmptPrce,면허:(n.lic||[]).map(c=>LN[c]||c).join(', '),링크:n.bidNtceDtlUrl,메모:status['n_'+n.bidNtceNo]?.memo||''})):filt(F.kind==='업체'?'업체':F.kind).map(r=>({확정일:r.fnlSucsfDate,구분:r.kind==='공사'?'시공':'설계',공사명:r.bidNtceNm,발주처:r.dminsttNm,낙찰업체:r.bidwinnrNm,대표:r.bidwinnrCeoNm,전화:r.bidwinnrTelNo,주소:r.bidwinnrAdrs,낙찰금액:r.sucsfbidAmt,낙찰률:r.sucsfbidRate,상태:{plan:'방문 예정',done:'방문 완료',skip:'제외'}[status[keyOf(r)]?.s]||'',메모:status[keyOf(r)]?.memo||''}))));
+
+try{status=JSON.parse(localStorage.getItem('g2bS')||'{}')}catch(e){}
+
+fetch('data.json').then(r=>r.json()).then(d=>{
+ LN=d.licNames||{};
+ ALL=d.awards.map(r=>({...r,_reg:regOf(r.bidwinnrAdrs),_site:r.site?regOf(r.site):''}));
+ N=(d.notices||[]).map(n=>({...n,_reg:'',_site:regOf(n.cnstrtsiteRgnNm)}));
+ const regs=[...new Set([...ALL.map(r=>r._reg),...N.map(n=>n._site)])].filter(x=>x&&x!=='기타').sort();
+ $('reg').insertAdjacentHTML('beforeend',regs.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join(''));
+ $('upd').textContent=`${d.updated} 기준 · 조경 관련 낙찰 ${ALL.length.toLocaleString()}건 · 입찰 진행 중 ${N.filter(n=>!n.awarded&&dTo(n.opengDt)>=0).length.toLocaleString()}건`;
+ figs();render();
+}).catch(()=>{$('out').innerHTML='<p class="empty">데이터를 불러오지 못했어요. 새로고침해 주세요.</p>'});
+
+}
+</script>
+</body>
+</html>

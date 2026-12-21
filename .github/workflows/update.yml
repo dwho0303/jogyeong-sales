@@ -1,0 +1,77 @@
+name: 매일 나라장터 데이터 갱신
+
+on:
+  schedule:
+    - cron: "42 21 * * *"   # 매일 06:42 (한국 시간)
+  workflow_dispatch:         # Actions 탭에서 직접 실행할 때
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 최신 자료는 data 브랜치에 한 커밋으로만 보관합니다 (저장소가 커지지 않게)
+      - name: 보관 자료 가져오기
+        run: |
+          if git fetch -q origin data 2>/dev/null; then
+            git show FETCH_HEAD:store.json > prev_store.json
+            git show FETCH_HEAD:data.json > site/data.json
+            echo "DAYS=8" >> "$GITHUB_ENV"
+          else
+            echo "DAYS=100" >> "$GITHUB_ENV"
+          fi
+
+      - name: 나라장터 수집
+        id: collect
+        continue-on-error: true
+        env:
+          G2B_KEY: ${{ secrets.G2B_KEY }}
+        run: |
+          test -n "$G2B_KEY" || { echo "::error::G2B_KEY 비밀값이 없습니다"; exit 1; }
+          PREV=""; [ -f prev_store.json ] && PREV=prev_store.json
+          python scripts/collect.py new_data.json store.json "$DAYS" $PREV
+          python -c "import json;d=json.load(open('new_data.json'));assert d['awards'], 'no awards'"
+          mv new_data.json site/data.json
+
+      - name: 보관 자료 저장
+        if: steps.collect.outcome == 'success'
+        run: |
+          mkdir -p /tmp/d && cp store.json site/data.json /tmp/d/
+          cd /tmp/d
+          git init -q -b data
+          git add store.json data.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "자료 $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: 수집 실패 알림
+        if: steps.collect.outcome != 'success'
+        run: |
+          echo "::error::나라장터 수집에 실패해 이전 자료로 사이트를 올렸습니다. 위 '나라장터 수집' 단계의 로그를 확인하세요."
+          exit 1
