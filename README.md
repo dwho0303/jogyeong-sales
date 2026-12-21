@@ -13,3 +13,5 @@
 3. Actions 탭 → "매일 나라장터 데이터 갱신" → Run workflow (바로 한 번 실행)
 
 인증키를 바꾸면 `G2B_KEY` 비밀값만 고치면 됩니다.
+
+사이트: https://dwho0303.github.io/jogyeong-sales/
