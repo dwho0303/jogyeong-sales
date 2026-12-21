@@ -181,7 +181,7 @@ function card(r){const k=keyOf(r),s=status[k]||{},d=ago(r.fnlSucsfDate),tel=(r.b
 <h3>${esc(r.bidNtceNm)}</h3>
 <div class="row">${esc(r.dminsttNm)}${r.site?' · 현장 '+esc(r.site):''}</div>
 <div class="money"><span>낙찰 <b>${won(r.sucsfbidAmt)}</b></span><span>낙찰률 <b>${esc(r.sucsfbidRate||'–')}%</b></span><span>참여 <b>${esc(r.prtcptCnum||'–')}</b>곳</span></div>
-<div class="co"><span class="nm">${esc(r.bidwinnrNm)}</span><span>대표 ${esc(r.bidwinnrCeoNm||'–')} · ${tel?`<a href="tel:${esc(tel.replace(/[^0-9+]/g,''))}">${esc(tel)}</a>`:'전화 없음'}</span><span class="ad">${esc(r.bidwinnrAdrs)}</span></div>
+<div class="co"><span class="nm">${esc(r.bidwinnrNm)}</span><span>대표 ${esc(r.bidwinnrCeoNm||'–')} · ${/\d{3}/.test(tel)?`<a href="tel:${esc(tel.replace(/[^0-9+]/g,''))}">${esc(tel)}</a>`:'전화 비공개'}</span><span class="ad">${esc(r.bidwinnrAdrs)}</span></div>
 <div class="act"><button data-s="plan" aria-pressed="${s.s==='plan'}">방문 예정</button><button data-s="done" aria-pressed="${s.s==='done'}">방문 완료</button><button class="sk" data-s="skip" aria-pressed="${s.s==='skip'}">제외</button><button data-copy="${esc(r.bidNtceNo)}">공고번호 복사</button></div>
 ${gLink(r.url)}
 <textarea class="memo" rows="1" placeholder="영업 메모" aria-label="영업 메모">${esc(s.memo||'')}</textarea>
